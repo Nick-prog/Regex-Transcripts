@@ -1,6 +1,6 @@
 import re
 from pprint import pprint
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 class Reader():
     '''
@@ -54,42 +54,35 @@ class Reader():
         All pages captured and data collection stored in self.course_list and self.grades_list. 
         No Returns.
         '''
-        counter = 0
-
         for page in self.reader.pages:
-            counter = counter + 1
-            if counter == 0:
-                pass
-            else:
-                text = page.extract_text()
+            text = page.extract_text()
 
-                courses = self.get_courses(text)
-                full = self.get_grades(text)
-                grades = [tuple for items in full for tuple in items if tuple != ""]
+            courses = self.get_courses(text)
+            full = self.get_grades(text)
+            grades = [tuple for items in full for tuple in items if tuple != ""]
 
-                for items in courses:
-                    if items.startswith("Semester") or len(items) >= 30:
-                        pass
-                    else:
-                        self.courses_list.append(items)
+            for items in courses:
+                if items.startswith("Semester") or len(items) >= 30:
+                    continue
+                self.courses_list.append(items)
 
-                for items in grades:
-                    self.grades_list.append(items)
+            for items in grades:
+                self.grades_list.append(items)
                 
-    def get_unique_list(self, list):
+    def get_unique_list(self, items_list):
         '''
         Hashed list of unique courses found in self.courses_list.
         Return hash list.
         '''
         unique = []
 
-        for items in list:
+        for items in items_list:
             if items not in unique:
                 unique.append(items)
 
         return unique
 
-    def get_hash_list(self, unique, list):
+    def get_hash_list(self, unique, courses_list):
         '''
         Hashed list of tupled indexed grades from self.grades_list for each unique course found in self.courses_list.
         Return nested list.
@@ -97,11 +90,11 @@ class Reader():
         hash_list = []
 
         for idx in range(len(unique)):
-            hash_list.append([i for i, x in enumerate(list) if x == unique[idx]])
-            
+            hash_list.append([i for i, x in enumerate(courses_list) if x == unique[idx]])
+
         return hash_list
     
-    def get_hashed_grade_list(self, unique, list):
+    def get_hashed_grade_list(self, unique, courses_list):
         '''
         Hashed list of tupled grades from self.grades_list for each unique course found in self.courses_list.
         Return nested list.
@@ -109,6 +102,6 @@ class Reader():
         hash_grade = []
 
         for idx in range(len(unique)):
-            hash_grade.append([str(self.grades_list[i]).strip() for i, x in enumerate(list) if x == unique[idx]])
+            hash_grade.append([str(self.grades_list[i]).strip() for i, x in enumerate(courses_list) if x == unique[idx]])
 
         return hash_grade
